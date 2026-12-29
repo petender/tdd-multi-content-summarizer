@@ -9,7 +9,7 @@
       "value": "${AZURE_LOCATION}"
     },
     "openAiLocation": {
-      "value": "${AZURE_OPENAI_LOCATION=eastus}"
+      "value": "${AZURE_OPENAI_LOCATION=eastus2}"
     },
     "principalId": {
       "value": "${AZURE_PRINCIPAL_ID}"

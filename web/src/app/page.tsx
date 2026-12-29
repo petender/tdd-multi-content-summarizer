@@ -51,7 +51,7 @@ export default function Home() {
             ✨ AI Content Summarizer
           </h1>
           <p className="text-xl md:text-2xl text-gray-600 mb-6">
-            Powered by Azure OpenAI & GPT-4
+            Powered by Azure OpenAI & GPT-5.4-mini
           </p>
           <div className="flex flex-wrap justify-center gap-4 text-sm text-gray-500">
             <span className="flex items-center gap-2">
@@ -130,7 +130,7 @@ export default function Home() {
           <div className="flex flex-wrap justify-center gap-6 items-center text-gray-400">
             <span className="font-semibold">Azure OpenAI</span>
             <span>•</span>
-            <span className="font-semibold">GPT-4</span>
+            <span className="font-semibold">GPT-5.4-mini</span>
             <span>•</span>
             <span className="font-semibold">Azure Functions</span>
             <span>•</span>

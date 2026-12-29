@@ -3,12 +3,12 @@ Azure OpenAI client for summarizing content and translating to multiple language
 """
 import os
 import logging
-from openai import AsyncAzureOpenAI
-from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+from openai import AsyncOpenAI
+from azure.identity.aio import DefaultAzureCredential, get_bearer_token_provider
 
 # Configuration
 endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
-deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT_NAME", "gpt-4o")
+deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT_NAME", "gpt-5.4-mini")
 
 # Lazy initialization
 _client = None
@@ -24,16 +24,15 @@ def get_client():
             DefaultAzureCredential(),
             "https://cognitiveservices.azure.com/.default"
         )
-        _client = AsyncAzureOpenAI(
-            azure_endpoint=endpoint,
-            azure_ad_token_provider=_token_provider,
-            api_version="2024-10-21"
+        _client = AsyncOpenAI(
+            base_url=f"{endpoint.rstrip('/')}/openai/v1/",
+            api_key=_token_provider,
         )
     return _client
 
 async def summarize_content(content: str, content_id: str, target_language: str = "English", content_type: str = "content") -> dict:
     """
-    Summarize content using Azure OpenAI GPT-4 and translate to target language.
+    Summarize content using Azure OpenAI GPT-5.4-mini and translate to target language.
     
     Args:
         content: The text content to summarize
@@ -80,12 +79,13 @@ Format the response as JSON with keys: executive_summary, key_topics (array), ma
                 {"role": "system", "content": system_message},
                 {"role": "user", "content": prompt}
             ],
-            temperature=0.7,
-            max_tokens=1500
+            max_completion_tokens=5000
         )
 
         summary_text = response.choices[0].message.content
-        
+        if not summary_text:
+            raise ValueError(f"Model returned no text (finish reason: {response.choices[0].finish_reason})")
+
         # Try to parse as JSON, fallback to text if it fails
         try:
             import json

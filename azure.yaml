@@ -19,21 +19,27 @@ services:
         windows:
           shell: pwsh
           run: |
+            $ErrorActionPreference = 'Stop'
+            $functionUri = azd env get-value FUNCTIONS_URI
+            if ($LASTEXITCODE -ne 0 -or -not $functionUri) { throw 'FUNCTIONS_URI is unavailable; provision the environment first.' }
+            $env:NEXT_PUBLIC_API_URL = "$($functionUri.TrimEnd('/'))/api"
             Write-Host "=== Installing dependencies ==="
             npm ci
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             
             Write-Host "=== Building Next.js app ==="
             npm run build
-            
-            exit 0
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         posix:
           shell: sh
           run: |
+            set -eu
+            function_uri="$(azd env get-value FUNCTIONS_URI)"
+            test -n "$function_uri"
+            export NEXT_PUBLIC_API_URL="${function_uri%/}/api"
             echo "=== Installing dependencies ==="
             npm ci
             
             echo "=== Building Next.js app ==="
             npm run build
-            
-            exit 0
 

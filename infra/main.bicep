@@ -19,13 +19,13 @@ param location string
 param openAiLocation string
 
 @description('OpenAI deployment name')
-param openAiDeploymentName string = 'gpt-4o'
+param openAiDeploymentName string = 'gpt-5.4-mini'
 
 @description('OpenAI model name')
-param openAiModelName string = 'gpt-4o'
+param openAiModelName string = 'gpt-5.4-mini'
 
 @description('OpenAI model version')
-param openAiModelVersion string = '2024-08-06'
+param openAiModelVersion string = '2026-03-17'
 
 @description('Id of the user or app to assign application roles')
 param principalId string = ''
@@ -112,7 +112,7 @@ module openAi './core/ai/cognitiveservices.bicep' = {
           version: openAiModelVersion
         }
         sku: {
-          name: 'Standard'
+          name: 'GlobalStandard'
           capacity: 30
         }
       }
@@ -166,7 +166,7 @@ module functionsStorageRole './core/security/role.bicep' = {
   name: 'functions-storage-role'
   params: {
     principalId: functions.outputs.principalId
-    roleDefinitionId: 'ba92f5b4-2d11-453d-a403-e96b0029c9fe' // Storage Blob Data Contributor
+    roleDefinitionId: 'b7e6dc6d-f1e8-4753-8033-0f276bb0955b' // Storage Blob Data Owner
     principalType: 'ServicePrincipal'
   }
 }
@@ -201,13 +201,12 @@ module functionsOpenAiRole './core/security/role.bicep' = {
   }
 }
 
-module functionsCosmosRole './core/security/role.bicep' = {
+module functionsCosmosRole './core/database/cosmos/data-role.bicep' = {
   scope: rg
   name: 'functions-cosmos-role'
   params: {
+    accountName: cosmos.outputs.name
     principalId: functions.outputs.principalId
-    roleDefinitionId: 'b24988ac-6180-42a0-ab88-20f7382dd24c' // Cosmos DB Contributor
-    principalType: 'ServicePrincipal'
   }
 }
 
@@ -222,13 +221,12 @@ module openAiRoleUser './core/security/role.bicep' = if (!empty(principalId)) {
   }
 }
 
-module cosmosRoleUser './core/security/role.bicep' = if (!empty(principalId)) {
+module cosmosRoleUser './core/database/cosmos/data-role.bicep' = if (!empty(principalId)) {
   scope: rg
   name: 'cosmos-role-user'
   params: {
+    accountName: cosmos.outputs.name
     principalId: principalId
-    roleDefinitionId: 'b24988ac-6180-42a0-ab88-20f7382dd24c' // Cosmos DB Contributor
-    principalType: 'User'
   }
 }
 
