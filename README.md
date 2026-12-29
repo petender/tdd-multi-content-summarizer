@@ -1,6 +1,6 @@
 # 🎯 Multi-Source AI Content Summarizer
 
-A versatile, multi-language content summarization application powered by Azure OpenAI GPT-4. Transform articles, documents, text, and videos into concise, actionable summaries in 10+ languages.
+A versatile, multi-language content summarization application powered by Azure OpenAI GPT-5.4-mini. Transform articles, documents, text, and videos into concise, actionable summaries in 10+ languages.
 
 ## ✨ Features
 
@@ -33,15 +33,15 @@ Each summary includes:
 ## 🏗️ Architecture
 
 ### Azure Services
-- **Azure OpenAI** - GPT-4 for intelligent summarization and translation
-- **Azure Functions** - Serverless API endpoints (Python)
-- **Azure Cosmos DB** - Document storage for summaries
+- **Azure OpenAI** - GPT-5.4-mini for intelligent summarization and translation
+- **Azure Functions** - API endpoints (Python) on a dedicated App Service plan
+- **Azure Cosmos DB** - Document storage for summaries and history
 - **Azure App Service** - Next.js frontend hosting
 
 ### Tech Stack
-- **Backend**: Python 3.11, Azure Functions, FastAPI
+- **Backend**: Python 3.11, Azure Functions
 - **Frontend**: Next.js 14, React, TypeScript, Tailwind CSS
-- **AI**: Azure OpenAI GPT-4, BeautifulSoup
+- **AI**: Azure OpenAI GPT-5.4-mini, BeautifulSoup
 - **Database**: Azure Cosmos DB (NoSQL)
 
 ## 🚀 Deployment
@@ -49,8 +49,9 @@ Each summary includes:
 ### Prerequisites
 - Azure subscription
 - Azure Developer CLI (`azd`) - [Install here](https://aka.ms/azd-install)
+- Azure CLI (`az`) for local managed-identity-compatible authentication
 - Python 3.11+
-- Node.js 18+
+- Node.js 24+
 
 ### Quick Start
 
@@ -68,17 +69,14 @@ azd auth login
 3. **Deploy to Azure:**
 ```bash
 azd up
-
-# ⚠️ Important: For first-time deployment, also run:
-azd deploy web
 ```
 
-**Why the second command?** On the first deployment to a new environment, the web app's configuration needs to be updated with the correct Function App URL. This second command ensures everything is properly connected. Subsequent deployments only need `azd up`.
+The web prepackage hook reads `FUNCTIONS_URI` from the provisioned azd environment and embeds the API URL in the Next.js build. Run `azd up` before deploying the web app separately.
 
 The `azd up` command will:
-- Provision all Azure resources (OpenAI, Cosmos DB, Functions, Static Web App)
+- Provision all Azure resources (OpenAI, Cosmos DB, Functions, App Service)
 - Deploy the Function App (API)
-- Deploy the Static Web App (UI)
+- Deploy the App Service (UI)
 - Configure connections automatically
 
 4. **Access your app:**
@@ -92,7 +90,10 @@ The deployment will output URLs for your application:
 ```bash
 azd auth login
 azd up
+az login
 ```
+
+Use the same Entra identity for `azd auth login` and `az login` so the locally running API can use the provisioned OpenAI and Cosmos DB data-plane roles. Allow time for role assignments to propagate.
 
 2. **Backend (Azure Functions):**
 ```bash
@@ -136,7 +137,7 @@ azd-demo-live/
 │   ├── function_app.py      # API endpoints
 │   ├── requirements.txt      # Python dependencies
 │   └── shared/              # Shared modules
-│       ├── openai_client.py # GPT-4 integration
+│       ├── openai_client.py # GPT-5.4-mini integration
 │       ├── web_scraper.py   # Article extraction
 │       ├── pdf_processor.py  # PDF text extraction
 │       ├── text_processor.py # Text validation
@@ -213,10 +214,11 @@ Summarize a YouTube video
   "IsEncrypted": false,
   "Values": {
     "AZURE_OPENAI_ENDPOINT": "https://your-openai.openai.azure.com",
-    "AZURE_OPENAI_DEPLOYMENT_NAME": "gpt-4o",
+    "AZURE_OPENAI_DEPLOYMENT_NAME": "gpt-5.4-mini",
     "COSMOS_ENDPOINT": "https://your-cosmos.documents.azure.com:443/",
-    "COSMOS_DATABASE_NAME": "videodb",
-    "COSMOS_CONTAINER_NAME": "summaries"
+    "COSMOS_DATABASE_NAME": "videosummaries",
+    "COSMOS_CONTAINER_VIDEOS": "videos",
+    "COSMOS_CONTAINER_TRANSCRIPTS": "transcripts"
   }
 }
 ```
@@ -246,10 +248,13 @@ NEXT_PUBLIC_API_URL=https://your-function-app.azurewebsites.net/api
 
 ## 🔒 Security
 
-- **Authentication**: Azure Active Directory integration
-- **RBAC**: Cosmos DB role-based access control
-- **Secrets**: Azure Key Vault for sensitive data
-- **CORS**: Configured for your domains only
+- **Authentication**: Microsoft Entra managed identity for Azure OpenAI and Cosmos DB
+- **RBAC**: Resource-level and data-plane role assignments
+- **CORS**: Configured for the deployed web origin and local development
+
+**Demo only:** The HTTP endpoints are anonymous, accept caller-supplied user IDs, and the article endpoint fetches arbitrary URLs. Do not expose this deployment to untrusted users or use it for sensitive data. Authentication, authorization, request limits, and SSRF protections are required before production use; CORS is not an access control. GlobalStandard model deployment may process data outside the resource's region, and model availability and quota vary by subscription and region.
+
+The existing frontend dependencies have known security advisories, including critical advisories for Next.js. Upgrade and reassess them before exposing the app.
 
 ## 📊 Monitoring
 

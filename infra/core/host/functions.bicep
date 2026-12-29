@@ -47,18 +47,11 @@ resource functionApp 'Microsoft.Web/sites@2022-03-01' = {
     serverFarmId: empty(planId) ? plan.id : planId
     siteConfig: {
       linuxFxVersion: '${toUpper(runtimeName)}|${runtimeVersion}'
+      alwaysOn: !empty(planId)
       appSettings: union([
         {
-          name: 'AzureWebJobsStorage'
-          value: 'DefaultEndpointsProtocol=https;AccountName=${storage.name};EndpointSuffix=${environment().suffixes.storage};AccountKey=${storage.listKeys().keys[0].value}'
-        }
-        {
-          name: 'WEBSITE_CONTENTAZUREFILECONNECTIONSTRING'
-          value: 'DefaultEndpointsProtocol=https;AccountName=${storage.name};EndpointSuffix=${environment().suffixes.storage};AccountKey=${storage.listKeys().keys[0].value}'
-        }
-        {
-          name: 'WEBSITE_CONTENTSHARE'
-          value: toLower(name)
+          name: 'AzureWebJobsStorage__accountName'
+          value: storage.name
         }
         {
           name: 'FUNCTIONS_EXTENSION_VERSION'

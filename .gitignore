@@ -54,6 +54,7 @@ obj/
 # Test files
 test_*.py
 *_test.py
+!api/tests/test_*.py
 
 # Logs and temporary files
 app-logs/

@@ -58,7 +58,7 @@ async def get_video_summary(video_id: str, user_id: str):
                 {"name": "@videoId", "value": video_id},
                 {"name": "@userId", "value": user_id}
             ],
-            enable_cross_partition_query=True
+            partition_key=user_id
         ):
             items.append(item)
         
@@ -89,4 +89,4 @@ async def get_user_history(user_id: str, limit: int = 20):
     
     except Exception as e:
         logging.error(f"Error fetching history: {str(e)}")
-        return []
+        raise
