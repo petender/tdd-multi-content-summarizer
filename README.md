@@ -35,11 +35,11 @@ Each summary includes:
 ### Azure Services
 - **Azure OpenAI** - GPT-4 for intelligent summarization and translation
 - **Azure Functions** - Serverless API endpoints (Python)
-- **Azure Cosmos DB** - Document storage for summaries
+- **Azure Cosmos DB** - Document storage for summaries and history
 - **Azure App Service** - Next.js frontend hosting
 
 ### Tech Stack
-- **Backend**: Python 3.11, Azure Functions, FastAPI
+- **Backend**: Python 3.11, Azure Functions
 - **Frontend**: Next.js 14, React, TypeScript, Tailwind CSS
 - **AI**: Azure OpenAI GPT-4, BeautifulSoup
 - **Database**: Azure Cosmos DB (NoSQL)
@@ -50,7 +50,7 @@ Each summary includes:
 - Azure subscription
 - Azure Developer CLI (`azd`) - [Install here](https://aka.ms/azd-install)
 - Python 3.11+
-- Node.js 18+
+- Node.js 24+
 
 ### Quick Start
 
@@ -76,9 +76,9 @@ azd deploy web
 **Why the second command?** On the first deployment to a new environment, the web app's configuration needs to be updated with the correct Function App URL. This second command ensures everything is properly connected. Subsequent deployments only need `azd up`.
 
 The `azd up` command will:
-- Provision all Azure resources (OpenAI, Cosmos DB, Functions, Static Web App)
+- Provision all Azure resources (OpenAI, Cosmos DB, Functions, App Service)
 - Deploy the Function App (API)
-- Deploy the Static Web App (UI)
+- Deploy the App Service (UI)
 - Configure connections automatically
 
 4. **Access your app:**
@@ -215,8 +215,9 @@ Summarize a YouTube video
     "AZURE_OPENAI_ENDPOINT": "https://your-openai.openai.azure.com",
     "AZURE_OPENAI_DEPLOYMENT_NAME": "gpt-4o",
     "COSMOS_ENDPOINT": "https://your-cosmos.documents.azure.com:443/",
-    "COSMOS_DATABASE_NAME": "videodb",
-    "COSMOS_CONTAINER_NAME": "summaries"
+    "COSMOS_DATABASE_NAME": "videosummaries",
+    "COSMOS_CONTAINER_VIDEOS": "videos",
+    "COSMOS_CONTAINER_TRANSCRIPTS": "transcripts"
   }
 }
 ```
@@ -246,10 +247,9 @@ NEXT_PUBLIC_API_URL=https://your-function-app.azurewebsites.net/api
 
 ## 🔒 Security
 
-- **Authentication**: Azure Active Directory integration
-- **RBAC**: Cosmos DB role-based access control
-- **Secrets**: Azure Key Vault for sensitive data
-- **CORS**: Configured for your domains only
+- **Authentication**: Microsoft Entra managed identity for Azure OpenAI and Cosmos DB
+- **RBAC**: Resource-level and data-plane role assignments
+- **CORS**: Configured for the deployed web origin and local development
 
 ## 📊 Monitoring
 

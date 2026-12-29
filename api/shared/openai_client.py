@@ -27,7 +27,7 @@ def get_client():
         _client = AsyncAzureOpenAI(
             azure_endpoint=endpoint,
             azure_ad_token_provider=_token_provider,
-            api_version="2024-02-01"
+            api_version="2024-10-21"
         )
     return _client
 

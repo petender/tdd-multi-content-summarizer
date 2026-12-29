@@ -181,6 +181,16 @@ module functionsStorageTableRole './core/security/role.bicep' = {
   }
 }
 
+module functionsStorageQueueRole './core/security/role.bicep' = {
+  scope: rg
+  name: 'functions-storage-queue-role'
+  params: {
+    principalId: functions.outputs.principalId
+    roleDefinitionId: '974c5e8b-45b9-4653-ba55-5f855dd0fb88' // Storage Queue Data Contributor
+    principalType: 'ServicePrincipal'
+  }
+}
+
 module functionsOpenAiRole './core/security/role.bicep' = {
   scope: rg
   name: 'functions-openai-role'
